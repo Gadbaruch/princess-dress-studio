@@ -115,12 +115,13 @@ const FACES={smile:'smile',laugh:'laugh',shut:'sleepy',wink:'wink',wow:'wow'},FR
 
 const opt=(a,v,word,pic,on)=>`<button class="o" data-a="${a}" data-v="${v}" data-word="${esc(word)}" aria-pressed="${!!on}">${pic}${esc(word)}</button>`;
 const crop=(vb,x)=>`<svg viewBox="${vb}" aria-hidden="true">${x}</svg>`;
-const swatch=f=>crop('0 0 84 64',`<path d="M4 4${rep(9,()=>'l4.200-3 4.200 3')}V60${rep(9,()=>'l-4.200 3-4.200-3')}Z" fill="${fill(f)}"/>${f.p=='fade'?`<path d="M4 4H80V60H4Z" fill="${fadeTo(f.b)}"/>`:''}<path d="M9 9H75V55H9Z" fill="none" stroke="#fffaf0" stroke-width="1.500" stroke-dasharray="4 3" opacity=".8"/>`);
+const swatch=f=>crop('0 0 84 64',`<path d="M4 4${rep(9,()=>'l4.200-3 4.200 3')}V60${rep(9,()=>'l-4.200 3-4.200-3')}Z" fill="${fill(f,1)}"/>${f.p=='fade'?`<path d="M4 4H80V60H4Z" fill="${fadeTo(f.b)}"/>`:''}<path d="M9 9H75V55H9Z" fill="none" stroke="#fffaf0" stroke-width="1.500" stroke-dasharray="4 3" opacity=".8"/>`);
 const cols=(a,cur,l=COL)=>`<div class="cs">${Object.entries(l).map(([n,c])=>`<button class="c" data-a="${a}" data-v="${c}" data-word="${n}" aria-label="${n}" aria-pressed="${c==cur}" style="background-color:${c}"></button>`).join('')}</div>`;
 const thumb=k=>{const o=O[k],d=D();return`<div class="g">${Object.entries(o[2]).map(([v,n])=>{const q={...d,[o[0]]:v},w=W();if(k=='hair'){w.hair=v;q.crown='none'}if(k=='shoes')Object.assign(q,{len:0,shape:'aline',cape:'none',layer:'none',trim:'none',hem:'smooth'});if(k=='pet')return opt('opt',k+' '+v,n,v=='none'?crop('-20 -20 40 40',`<g opacity=".6">${IC.x}</g>`):crop('445 585 130 160',pet(v,fab('fur',PETC[v]))),d.pet==v);if(k!='pet')q.pet='none';if(k!='hold'&&k!='pet')q.hold='none';if(k=='skirt'||k=='hem')q.layer=q.cape='none';if(k=='layer'||k=='trim')q.cape='none';return opt('opt',k+' '+v,n,v=='none'?crop('-20 -20 40 40',`<g opacity=".6">${IC.x}</g>`):crop(o[1],doll(q,w,{lite:1,bust:['hair','crown','jewel'].includes(k)})),(k=='hair'?w.hair==v&&me().hair==v:d[o[0]]==v))}).join('')}</div>`};
 const portrait=(i,d=S.p[i].closet[S.p[i].wear])=>crop('186 14 228 285',`<path d="M0-100H700V700H0Z" fill="${fill(fab(...LAND[S.p[i].land].sky))}"/>`+doll(d,W(i),{lite:1,bust:1,nopet:1}));
 const dressPic=(d,i)=>crop('50 225 500 520',doll(d,W(i),{lite:1,bare:1}));
-const landPic=k=>crop('0 60 700 560',scene(k));
+const tiny=fn=>{LITE=1;try{return fn()}finally{LITE=0}};
+const landPic=k=>tiny(()=>crop('0 60 700 560',scene(k)));
 const TRAY={
 shape:t=>(t.o=='skirt'?`<div class="row">${rb('len+','long','long')+rb('len-','short','short')+rb('wid+','wide','wide')+rb('wid-','slim','slim')}</div>`:'')+thumb(t.o)+(t.o=='skirt'?thumb('hem'):''),
 haircol:()=>cols('hairc',me().hairc,HC),color:t=>cols('a',t.f.a),
@@ -282,5 +283,5 @@ A.voice=v=>{S.voice=v;birds();save();turn++;talk('Hello! I will read to you.')};
 const whiten=o=>{if(o.v>=3)return o;const B=JSON.stringify(oldBlank());o.p.forEach(p=>{if(p.closet.length==2&&JSON.stringify(p.closet[1])==B&&Object.keys(LAND).some(k=>JSON.stringify(outfit(k,oldBlank()))==JSON.stringify(p.closet[0]))){p.closet=[blank()];p.wear=0}});if(o.photo)o.photo.actors=[];o.v=3;return o};
 const start=h=>{let o=h&&h.S;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.p&&o.p.length){S={...S,...whiten(o)};if(S.voice=='british')S.voice='airy';S.v=5}else upgrade();if(h&&h.ui)ui={...ui,...h.ui};draw();if(ui.scr=='abc')ask()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,ui:{...ui,asel:null,rsel:null,stsel:null}}));
-hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data);setTimeout(warm,900);
 }
